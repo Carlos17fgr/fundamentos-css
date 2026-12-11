@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentos de CSS</title>
+<meta name="author" content="Juan Steban Amortegui Garcia">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- 1) CSS EXTERNO: la hoja de Google Fonts de arriba es un archivo .css externo enlazado con <link> -->
+
+<!-- 2) CSS INTERNO: todo el diseño de la página está en este bloque <style> -->
+<style>
+/* =========================================================
+   ESTILOS DE LA PÁGINA (todo en un solo archivo)
+   Trabajo: Fundamentos de CSS (unidad 2)
+   Autor: Juan Steban Amortegui Garcia
+
+   VOICE   : clara y didáctica, como un buen cuaderno técnico
+   IDEA    : una "hoja de estilos" que se demuestra a sí misma
+   PICTURE : capas de código apiladas con z-index (portada)
+   COLOUR  : azul mar profundo, celeste, rosa señal
+   TYPE    : Hanken Grotesk + JetBrains Mono para el código
+   LAYOUT  : franjas horizontales sobre un mismo eje
+   ========================================================= */
+
+/* ---------- 1. Variables (custom properties) ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #0a2540;
+  --panel: #0f2f52;
+  --panel-2: #123a63;
+  --code: #071a2e;
+  --line: rgba(143, 211, 255, .18);
+  --sky: #8fd3ff;
+  --pink: #ff5c8a;
+  --ink: #ffffff;
+  --muted: #b9cbe0;
+  --radius: 14px;
+  --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+:root[data-theme=light], :root[data-theme=dark] { color-scheme: dark; }
+
+/* ---------- 2. Base y herencia ---------- */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);              /* color y font se HEREDAN a todos los hijos */
+  font: 16px/1.6 var(--sans);
+  overflow-x: clip;
+}
+h1, h2, h3 { line-height: 1.08; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 300; }
+h3 { font-size: 19px; font-weight: 600; margin-bottom: 6px; }
+p { margin: 0 0 14px; max-width: 68ch; color: var(--muted); }
+p strong { color: var(--ink); }
+a { color: var(--sky); }
+code { font-family: var(--mono); font-size: .9em; color: var(--sky); overflow-wrap: anywhere; }
+::selection { background: var(--pink); color: #fff; }   /* pseudo-elemento global */
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+.band { padding: clamp(32px, 5vw, 72px) max(5vw, 16px); }
+.wrap { max-width: 1240px; margin: 0 auto; }
+.alt { background: var(--panel); }
+
+/* ---------- 3. Portada ---------- */
+.hero { padding-bottom: 0; position: relative; overflow: hidden; }
+.hero::before {                    /* rejilla decorativa con ::before */
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(#000 30%, transparent 95%);
+  pointer-events: none;
+}
+.hero .wrap { position: relative; }
+.hero-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 32px; align-items: end;
+}
+.hero h1 { font-size: clamp(42px, 7.4vw, 92px); font-weight: 300; letter-spacing: -.02em; }
+.hero h1 b { font-weight: 600; color: var(--sky); }
+.lead { font-size: 18px; margin-top: 18px; }
+.student {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px 20px; background: rgba(7, 26, 46, .6);
+}
+.student small { color: var(--muted); display: block; font-size: 13px; }
+.student strong { font-size: 22px; font-weight: 600; display: block; line-height: 1.2; margin: 4px 0 12px; }
+.student dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 14px; }
+.student dt { color: var(--muted); }
+.student dd { margin: 0; }
+
+/* La imagen principal: capas apiladas (z-index en acción) */
+.stage { position: relative; height: clamp(300px, 36vw, 420px); margin-top: 40px; }
+.pane {
+  position: absolute; width: min(46%, 470px);
+  border-radius: var(--radius); background: var(--code);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .08);
+  transition: transform .35s ease;
+}
+.pane:hover { transform: translateY(-8px); }
+.pane header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 14px; border-bottom: 1px solid var(--line);
+  font: 12px var(--mono); color: var(--muted);
+}
+.pane header i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.pane header i:first-child { background: var(--pink); }
+.pane header span { margin-left: auto; color: var(--sky); }
+.pane pre { margin: 0; border: 0; background: none; }
+.p1 { left: 0; top: 70px; z-index: 1; }
+.p2 { left: 27%; top: 30px; z-index: 2; background: var(--panel-2); }
+.p3 { right: 0; top: 0; z-index: 3; background: #fff; color: #0a2540; }
+.p3 header { color: #5b6b80; border-color: #e3e9f1; }
+.mock { padding: 18px; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.mock div { height: 36px; border-radius: 8px; background: #e7eef7; }
+.mock .h { grid-column: 1 / -1; background: var(--bg); }
+.mock .a { background: var(--pink); }
+.mock .t { height: 110px; }
+.boxm { padding: 18px; display: grid; place-items: center; font: 12px var(--mono); }
+.boxm div { border: 1px dashed currentColor; padding: 14px; text-align: center; border-radius: 6px; }
+.boxm .m { color: var(--pink); }
+.boxm .b { color: var(--sky); }
+.boxm .c { color: #fff; border-style: solid; padding: 10px 26px; }
+
+/* ---------- 4. Índice (fila desplazable) ---------- */
+.toc { background: var(--code); border-block: 1px solid var(--line); z-index: 50; }
+.toc .scroll { display: flex; gap: 6px; padding: 10px max(5vw, 16px); overflow-x: auto; max-width: 1340px; margin: 0 auto; }
+.toc a {
+  flex: none; text-decoration: none; color: var(--muted);
+  padding: 8px 14px; border-radius: 999px; font-size: 14px;
+  border: 1px solid transparent; min-height: 40px; display: flex; align-items: center;
+}
+.toc a b { color: var(--sky); font-weight: 600; margin-right: 6px; }
+.toc a:hover { border-color: var(--line); color: var(--ink); }
+@media (min-width: 900px) { .toc { position: sticky; top: 0; } }
+
+/* ---------- 5. Secciones ---------- */
+.sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 22px; flex-wrap: wrap; }
+.num {
+  font: 600 15px var(--mono); color: var(--bg); background: var(--sky);
+  padding: 4px 10px; border-radius: 8px;
+}
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+.card {
+  background: var(--code); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 20px;
+}
+.alt .card { background: var(--bg); }
+.note { font-size: 14px; color: var(--muted); border-left: 3px solid var(--pink); padding-left: 12px; }
+
+/* Bloques de código */
+.code { position: relative; margin: 14px 0; }
+pre {
+  margin: 0; padding: 16px 18px; overflow-x: auto;
+  background: var(--code); border: 1px solid var(--line); border-radius: 12px;
+  font: 13.5px/1.65 var(--mono); color: #e8f1fb; tab-size: 2;
+}
+.alt pre { background: #061524; }
+.k-sel { color: var(--sky); }
+.k-prop { color: var(--pink); }
+.k-com { color: #6f8aa8; font-style: italic; }
+.k-tag { color: var(--sky); }
+.copy {
+  position: absolute; top: 8px; right: 8px;
+  font: 12px var(--sans); color: var(--muted);
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 10px; cursor: pointer; min-height: 32px;
+}
+.copy:hover { color: #fff; }
+
+/* 2.1 — anatomía */
+.anatomy { font: clamp(15px, 2.2vw, 22px)/1.9 var(--mono); padding: 26px; text-align: left; }
+.anatomy span { position: relative; padding: 2px 4px; border-radius: 6px; }
+.an-sel { background: rgba(143, 211, 255, .15); color: var(--sky); }
+.an-prop { background: rgba(255, 92, 138, .15); color: var(--pink); }
+.an-val { background: rgba(255, 255, 255, .1); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* 2.2 — pestañas */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.tabs button, .ctl select, .btn {
+  font: 15px var(--sans); color: var(--ink);
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer;
+}
+.tabs button[aria-selected=true] { background: var(--sky); color: var(--bg); font-weight: 600; }
+.tab-panel[hidden] { display: none; }
+.pill { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: rgba(255,92,138,.18); color: var(--pink); }
+
+/* 2.3 — herencia */
+.inherit-demo { border: 2px dashed var(--line); border-radius: 12px; padding: 16px; transition: color .2s; }
+.inherit-demo.on { color: var(--pink); font-style: italic; border-color: var(--pink); }
+.inherit-demo .child { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 10px; }
+.inherit-demo .child p { color: inherit; margin: 0; }  /* "inherit" fuerza la herencia */
+.switch { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 12px; min-height: 44px; }
+.switch input { width: 22px; height: 22px; accent-color: var(--pink); }
+
+/* 2.4 — especificidad */
+.spec-input {
+  width: 100%; font: 16px var(--mono); color: var(--ink);
+  background: var(--code); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; min-height: 48px;
+}
+.spec-out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.spec-out div { background: var(--panel-2); border-radius: 10px; padding: 12px; text-align: center; }
+.spec-out b { display: block; font: 600 clamp(28px, 5vw, 40px) var(--mono); color: var(--sky); }
+.spec-out small { color: var(--muted); font-size: 13px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.presets button { font: 13px var(--mono); background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; min-height: 36px; }
+.presets button:hover { color: #fff; border-color: var(--sky); }
+.levels { display: grid; gap: 8px; }
+.lvl { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 12px; font-size: 14px; }
+.lvl .bar { height: 30px; border-radius: 6px; background: var(--sky); display: flex; align-items: center; padding: 0 10px; color: var(--bg); font: 600 13px var(--mono); white-space: nowrap; }
+.lvl:first-child .bar { background: var(--pink); color: #fff; }
+
+/* 2.5 — flexbox y grid */
+.ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.ctl label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+.ctl select { width: 100%; font-size: 16px; padding: 8px 10px; }
+.flex-box {
+  display: flex; gap: 10px; min-height: 220px; padding: 12px;
+  border: 2px dashed var(--line); border-radius: 12px; background: rgba(143,211,255,.04);
+}
+.flex-box div {
+  background: var(--sky); color: var(--bg); font: 600 15px var(--mono);
+  border-radius: 8px; padding: 12px 16px; display: grid; place-items: center;
+}
+.flex-box div:nth-child(2) { padding: 26px 18px; background: var(--pink); color: #fff; }
+.flex-box div:nth-child(3) { padding: 16px 30px; }
+.grid-demo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.grid-demo div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; min-height: 64px; display: grid; place-items: center; font: 13px var(--mono); color: var(--muted); }
+.grid-demo .g-head { grid-column: 1 / -1; background: var(--sky); color: var(--bg); }
+.grid-demo .g-side { grid-row: span 2; background: var(--pink); color: #fff; }
+.grid-demo .g-main { grid-column: span 3; grid-row: span 2; min-height: 138px; }
+.grid-demo .g-foot { grid-column: 1 / -1; }
+
+/* Tabla de breakpoints */
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 400; font-size: 13px; }
+td.r, th.r { text-align: right; white-space: nowrap; font-family: var(--mono); }
+tr.now td { background: rgba(255, 92, 138, .14); }
+tr.now td:first-child::after { content: " ← ahora"; color: var(--pink); font-size: 13px; }
+
+/* 2.6 — media queries vivas */
+.mq-live { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
+.mq-w { font: 600 clamp(38px, 7vw, 64px) var(--mono); color: var(--sky); line-height: 1; }
+.mq-w small { font-size: 18px; color: var(--muted); }
+.mq-tag { font-size: 20px; }
+.mq-tag span { display: none; font-weight: 600; }
+.mq-xs { display: inline !important; color: var(--pink); }
+@media (min-width: 576px)  { .mq-xs { display: none !important; } .mq-sm { display: inline; color: #ffd166; } }
+@media (min-width: 768px)  { .mq-sm { display: none; } .mq-md { display: inline; color: var(--sky); } }
+@media (min-width: 992px)  { .mq-md { display: none; } .mq-lg { display: inline; color: #7ef0b5; } }
+@media (min-width: 1200px) { .mq-lg { display: none; } .mq-xl { display: inline; color: #fff; } }
+.cards-mq { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.cards-mq div { background: var(--panel-2); border-radius: 10px; height: 70px; border: 1px solid var(--line); }
+@media (max-width: 991px) { .cards-mq { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575px) { .cards-mq { grid-template-columns: 1fr; } .cards-mq div { height: 40px; } }
+
+/* 2.7 — pseudo-elementos */
+.pe-quote { position: relative; padding: 18px 18px 18px 56px; font-size: 18px; color: var(--ink); margin: 0; }
+.pe-quote::before { content: "\201C"; position: absolute; left: 6px; top: -14px; font-size: 90px; color: var(--pink); line-height: 1; }
+.pe-drop::first-letter { float: left; font-size: 58px; line-height: .9; font-weight: 600; color: var(--sky); margin: 6px 10px 0 0; }
+.pe-line::first-line { color: var(--pink); font-weight: 600; }
+.pe-link::after { content: " ↗"; color: var(--pink); }
+.pe-req::after { content: " *"; color: var(--pink); }
+.pe-list { padding-left: 22px; margin: 0; color: var(--muted); }
+.pe-list li::marker { content: "▸  "; color: var(--sky); }
+.pe-input { width: 100%; font: 16px var(--sans); color: var(--ink); background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-height: 44px; }
+.pe-input::placeholder { color: var(--sky); opacity: .7; font-style: italic; }
+.demo-label { font: 12px var(--mono); color: var(--sky); display: block; margin: 16px 0 6px; }
+.demo-label:first-child { margin-top: 0; }
+
+/* 2.8 — pseudo-clases */
+.pc-btn { background: var(--sky); color: var(--bg); font-weight: 600; border: 0; transition: transform .15s, background .15s; }
+.pc-btn:hover { background: var(--pink); color: #fff; }
+.pc-btn:active { transform: scale(.94); }
+.pc-list { list-style: none; padding: 0; margin: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.pc-list li { padding: 10px 14px; }
+.pc-list li:nth-child(odd) { background: rgba(143, 211, 255, .08); }
+.pc-list li:first-child { font-weight: 600; color: var(--sky); }
+.pc-list li:last-child { color: var(--pink); }
+.pc-list li:not(:first-child):hover { background: var(--panel-2); }
+.pc-form input[type=email] { width: 100%; font: 16px var(--sans); color: var(--ink); background: var(--code); border: 2px solid var(--line); border-radius: 10px; padding: 12px; min-height: 44px; }
+.pc-form input:focus { border-color: var(--sky); outline: none; }
+.pc-form input:not(:placeholder-shown):valid { border-color: #7ef0b5; }
+.pc-form input:not(:placeholder-shown):invalid { border-color: var(--pink); }
+.todo label { display: flex; gap: 10px; align-items: center; min-height: 40px; cursor: pointer; }
+.todo input { width: 20px; height: 20px; accent-color: var(--sky); }
+.todo input:checked + span { text-decoration: line-through; color: var(--muted); }
+
+/* 2.9 — z-index */
+.z-stage { position: relative; height: 270px; margin-bottom: 14px; }
+.z-card {
+  position: absolute; width: 46%; height: 170px; border-radius: 14px;
+  padding: 14px; font: 600 15px var(--mono); box-shadow: 0 18px 40px -12px rgba(0,0,0,.6);
+  transition: transform .25s;
+}
+.z-card span { display: block; font-size: 30px; }
+.z-a { left: 0; top: 0; background: var(--sky); color: var(--bg); }
+.z-b { left: 27%; top: 50px; background: var(--pink); color: #fff; }
+.z-c { left: 54%; top: 100px; background: #fff; color: var(--bg); }
+.z-ctl { display: grid; gap: 10px; }
+.z-ctl label { display: grid; grid-template-columns: 90px 1fr 34px; align-items: center; gap: 10px; font: 14px var(--mono); }
+.z-ctl input[type=range] { width: 100%; accent-color: var(--pink); min-height: 32px; }
+
+/* ---------- 6. Pie ---------- */
+footer { border-top: 1px solid var(--line); background: var(--code); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; }
+footer strong { color: var(--ink); }
+
+/* ---------- 7. Responsive (breakpoints propios de la página) ---------- */
+@media (max-width: 900px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .hero-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .stage { height: 330px; }
+  .pane { width: 78%; }
+  .p1 { top: 150px; } .p2 { left: 11%; top: 75px; } .p3 { top: 0; }
+  .ctl { grid-template-columns: minmax(0, 1fr); }
+  .lvl { grid-template-columns: 1fr; gap: 4px; }
+  .mq-live { grid-template-columns: 1fr; }
+  .z-card { width: 62%; } .z-b { left: 19%; } .z-c { left: 38%; }
+  .grid-demo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-demo .g-main { grid-column: span 1; }
+  table { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+}
+
+  /* Clase de ejemplo para la sección 2.2 (CSS interno) */
+  .interno-demo { background: rgba(143, 211, 255, .12); border-radius: 10px; padding: 12px 14px; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<header class="band hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <h1>Hojas de estilo <b>en cascada</b></h1>
+        <p class="lead">Nueve conceptos fundamentales de CSS explicados con código y con ejemplos que puedes tocar. Esta misma página está construida con todo lo que explica.</p>
+      </div>
+      <aside class="student">
+        <small>Trabajo presentado por</small>
+        <strong>Juan Steban Amortegui Garcia</strong>
+        <dl>
+          <dt>Rol</dt><dd>Estudiante</dd>
+          <dt>Tema</dt><dd>Unidad 2 · CSS</dd>
+        </dl>
+      </aside>
+    </div>
+
+    <!-- Imagen principal: tres capas apiladas con z-index -->
+    <div class="stage" aria-hidden="true">
+      <div class="pane p1">
+        <header><i></i><i></i><i></i>estilos.css<span>z-index: 1</span></header>
+<pre data-lang="css">/* tarjeta principal */
+.tarjeta {
+  display: flex;
+  gap: 1rem;
+  padding: 24px;
+  color: #0a2540;
+}</pre>
+      </div>
+      <div class="pane p2">
+        <header><i></i><i></i><i></i>modelo de caja<span>z-index: 2</span></header>
+        <div class="boxm">
+          <div class="m">margin
+            <div class="b">border · padding
+              <div class="c">contenido</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane p3">
+        <header><i></i><i></i><i></i>navegador<span>z-index: 3</span></header>
+        <div class="mock"><div class="h"></div><div class="a"></div><div></div><div class="t"></div><div class="t"></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= ÍNDICE ================= -->
+<nav class="toc" aria-label="Contenido">
+  <div class="scroll">
+    <a href="#sintaxis"><b>2.1</b>Sintaxis</a>
+    <a href="#incorporacion"><b>2.2</b>Incorporación</a>
+    <a href="#herencia"><b>2.3</b>Indentación y herencia</a>
+    <a href="#especificidad"><b>2.4</b>Especificidad</a>
+    <a href="#flexbox"><b>2.5</b>Flexbox, Grid y breakpoints</a>
+    <a href="#mediaqueries"><b>2.6</b>Media queries</a>
+    <a href="#pseudoelementos"><b>2.7</b>Pseudo-elementos</a>
+    <a href="#pseudoclases"><b>2.8</b>Pseudo-clases</a>
+    <a href="#zindex"><b>2.9</b>Z-index</a>
+  </div>
+</nav>
+
+<main>
+<!-- ================= 2.1 ================= -->
+<section class="band" id="sintaxis">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2.1</span><h2>Estructura y sintaxis</h2></div>
+    <div class="cols">
+      <div>
+        <p>Una hoja de estilos es una lista de <strong>reglas</strong>. Cada regla tiene un <strong>selector</strong>, que indica a qué elementos HTML se aplica, y un <strong>bloque de declaraciones</strong> entre llaves.</p>
+        <p>Cada declaración es un par <code>propiedad: valor;</code>. El punto y coma separa una declaración de la siguiente, y los dos puntos separan la propiedad de su valor.</p>
+        <p class="note">Si una propiedad o un valor están mal escritos, el navegador ignora solo esa declaración y sigue leyendo el resto.</p>
+      </div>
+      <div class="card">
+        <div class="anatomy"><span class="an-sel">h1</span> {<br>&nbsp;&nbsp;<span class="an-prop">color</span>: <span class="an-val">#0a2540</span>;<br>&nbsp;&nbsp;<span class="an-prop">font-size</span>: <span class="an-val">32px</span>;<br>}</div>
+        <div class="legend">
+          <span><i style="background:var(--sky)"></i>Selector</span>
+          <span><i style="background:var(--pink)"></i>Propiedad</span>
+          <span><i style="background:#fff"></i>Valor</span>
+          <span>{ } bloque de declaraciones</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2.2 ================= -->
+<section class="band alt" id="incorporacion">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2.2</span><h2>Tipos de incorporación de CSS</h2></div>
+    <div class="cols">
+      <div>
+        <p>Hay tres formas de conectar CSS con un documento HTML. Si las tres afectan al mismo elemento, gana el estilo <strong>en línea</strong>, luego el <strong>interno</strong> o el <strong>externo</strong> según cuál aparezca más tarde en el documento.</p>
+        <p><span class="pill">Esta página usa las tres</span></p>
+        <p style="color:#ffd166; font-weight:600; margin-top:12px">Este párrafo tiene estilo en línea (atributo style).</p>
+        <p class="interno-demo">Este párrafo usa una clase definida en el bloque &lt;style&gt; interno.</p>
+        <p>El CSS externo es la hoja de fuentes de Google Fonts, enlazada con <code>&lt;link&gt;</code> en el <code>&lt;head&gt;</code>.</p>
+      </div>
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="t-ext">Externo</button>
+          <button role="tab" aria-selected="false" data-tab="t-int">Interno</button>
+          <button role="tab" aria-selected="false" data-tab="t-lin">En línea</button>
+        </div>
+        <div class="tab-panel" id="t-ext">
+          <p>Un archivo <code>.css</code> separado, enlazado desde el <code>&lt;head&gt;</code>. Es la forma recomendada: un solo archivo da estilo a todo el sitio y el navegador lo guarda en caché.</p>
+<div class="code"><pre data-lang="html">&lt;head&gt;
+  &lt;link rel="stylesheet" href="estilos.css"&gt;
+&lt;/head&gt;</pre></div>
+        </div>
+        <div class="tab-panel" id="t-int" hidden>
+          <p>Reglas escritas dentro de una etiqueta <code>&lt;style&gt;</code> en el <code>&lt;head&gt;</code>. Útil para una sola página o para pruebas rápidas.</p>
+<div class="code"><pre data-lang="html">&lt;head&gt;
+  &lt;style&gt;
+    p { color: navy; }
+  &lt;/style&gt;
+&lt;/head&gt;</pre></div>
+        </div>
+        <div class="tab-panel" id="t-lin" hidden>
+          <p>El atributo <code>style</code> directamente en la etiqueta. Tiene la especificidad más alta (salvo <code>!important</code>), pero mezcla diseño y contenido y es difícil de mantener.</p>
+<div class="code"><pre data-lang="html">&lt;p style="color: red; font-weight: bold;"&gt;
+  Texto importante
+&lt;/p&gt;</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2.3 ================= -->
+<section class="band" id="herencia">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2.3</span><h2>Indentación, herencia y comentarios</h2></div>
+    <div class="cols">
+      <div>
+        <h3>Indentación</h3>
+        <p>CSS ignora los espacios en blanco, pero una indentación ordenada (una declaración por línea, dos o cuatro espacios de sangría) hace que el código sea fácil de leer y revisar.</p>
+        <h3>Comentarios</h3>
+        <p>Se escriben entre <code>/*</code> y <code>*/</code> y pueden ocupar varias líneas. El navegador no los lee; sirven para explicar y organizar el código.</p>
+<div class="code"><pre data-lang="css">/* ===== Encabezado ===== */
+.menu {
+  display: flex;      /* fila horizontal */
+  gap: 16px;
+}
+
+/* Mal indentado: funciona, pero cuesta leerlo */
+.menu{display:flex;gap:16px}</pre></div>
+      </div>
+      <div>
+        <h3>Herencia</h3>
+        <p>Algunas propiedades pasan de padre a hijos automáticamente, sobre todo las de <strong>texto</strong>: <code>color</code>, <code>font-family</code>, <code>font-size</code>, <code>line-height</code>. Las de <strong>caja</strong> como <code>border</code>, <code>padding</code>, <code>margin</code> o <code>background</code> no se heredan. Con el valor <code>inherit</code> se puede forzar la herencia.</p>
+        <div class="card">
+          <label class="switch"><input type="checkbox" id="inh"> Aplicar <code>color</code>, <code>font-style</code> y <code>border</code> solo al padre</label>
+          <div class="inherit-demo" id="inhBox">
+            Elemento padre
+            <div class="child">Hijo: hereda el color y la cursiva, pero no el borde rosado.</div>
+            <div class="child"><p>Nieto (un &lt;p&gt; con <code>color: inherit</code>)</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2.4 ================= -->
+<section class="band alt" id="especificidad">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2.4</span><h2>Niveles de especificidad</h2></div>
+    <div class="cols">
+      <div>
+        <p>Cuando dos reglas chocan sobre el mismo elemento, el navegador calcula un <strong>peso</strong> para cada selector y aplica la regla más pesada. Si empatan, gana la que esté escrita después (la <em>cascada</em>).</p>
+        <div class="levels card">
+          <div class="lvl"><span>!important</span><div class="bar" style="width:100%">anula todo</div></div>
+          <div class="lvl"><span>Estilo en línea</span><div class="bar" style="width:92%">1 · 0 · 0 · 0</div></div>
+          <div class="lvl"><span>ID <code>#menu</code></span><div class="bar" style="width:70%">0 · 1 · 0 · 0</div></div>
+          <div class="lvl"><span>Clase, atributo, pseudo-clase</span><div class="bar" style="width:46%">0 · 0 · 1 · 0</div></div>
+          <div class="lvl"><span>Elemento, pseudo-elemento</span><div class="bar" style="width:26%">0 · 0 · 0 · 1</div></div>
+          <div class="lvl"><span>Universal <code>*</code></span><div class="bar" style="width:12%">0</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Calculadora de especificidad</h3>
+        <p>Escribe un selector para ver su peso (IDs · clases · elementos).</p>
+        <label for="specIn" class="demo-label">Selector</label>
+        <input class="spec-input" id="specIn" value="nav#menu ul li.activo:hover a" spellcheck="false" autocomplete="off">
+        <div class="spec-out">
+          <div><b id="sA">0</b><small>IDs</small></div>
+          <div><b id="sB">0</b><small>Clases, atributos, pseudo-clases</small></div>
+          <div><b id="sC">0</b><small>Elementos, pseudo-elementos</small></div>
+        </div>
+        <div class="presets" id="presets"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2.5 ================= -->
+<section class="band" id="flexbox">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2.5</span><h2>Flexbox, Grid y breakpoints</h2></div>
+    <div class="cols">
+      <div>
+        <h3>Flexbox: una dimensión</h3>
+        <p>Con <code>display: flex</code> el contenedor organiza a sus hijos en una fila o en una columna. Cambia las opciones y observa el resultado.</p>
+        <div class="ctl" id="flexCtl">
+          <label>flex-direction<select data-p="flexDirection"><option>row</option><option>row-reverse</option><option>column</option><option>column-reverse</option></select></label>
+          <label>justify-content<select data-p="justifyContent"><option>flex-start</option><option>center</option><option>flex-end</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select></label>
+          <label>align-items<select data-p="alignItems"><option>stretch</option><option>flex-start</option><option>center</option><option>flex-end</option><option>baseline</option></select></label>
+          <label>flex-wrap<select data-p="flexWrap"><option>nowrap</option><option>wrap</option></select></label>
+        </div>
+        <div class="flex-box" id="flexBox"><div>1</div><div>2</div><div>3</div></div>
+        <div class="code"><pre data-lang="css" id="flexCode"></pre></div>
+      </div>
+      <div>
+        <h3>Grid: dos dimensiones</h3>
+        <p>Con <code>display: grid</code> se definen filas y columnas a la vez. Cada hijo puede ocupar varias celdas con <code>grid-column</code> y <code>grid-row</code>.</p>
+        <div class="grid-demo">
+          <div class="g-head">header</div>
+          <div class="g-side">aside</div>
+          <div class="g-main">main · span 3</div>
+          <div class="g-foot">footer</div>
+        </div>
+<div class="code"><pre data-lang="css">.layout {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.header { grid-column: 1 / -1; }
+.aside  { grid-row: span 2; }
+.main   { grid-column: span 3; grid-row: span 2; }</pre></div>
+        <h3 style="margin-top:22px">Breakpoints</h3>
+        <p>Son los anchos de pantalla donde el diseño cambia. Estos son los más usados (los de Bootstrap 5):</p>
+        <div class="scroll">
+          <table id="bpTable">
+            <thead><tr><th>Nombre</th><th>Dispositivo típico</th><th class="r">Desde</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2.6 ================= -->
+<section class="band alt" id="mediaqueries">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2.6</span><h2>Media queries</h2></div>
+    <div class="cols">
+      <div>
+        <p>Una media query aplica un bloque de reglas solo cuando se cumple una condición del dispositivo: ancho, alto, orientación, modo oscuro, impresión… Son la base del <strong>diseño responsive</strong>.</p>
+        <p>La estrategia <strong>mobile first</strong> escribe primero los estilos para móvil y luego agrega <code>min-width</code> para pantallas más grandes.</p>
+<div class="code"><pre data-lang="css">/* móvil: una columna */
+.tarjetas { grid-template-columns: 1fr; }
+
+/* tablet: dos columnas */
+@media (min-width: 768px) {
+  .tarjetas { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* escritorio: cuatro columnas */
+@media (min-width: 992px) {
+  .tarjetas { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* otras condiciones */
+@media (orientation: landscape) { … }
+@media (prefers-color-scheme: dark) { … }
+@media print { nav { display: none; } }</pre></div>
+      </div>
+      <div class="card">
+        <h3>Pruébalo: cambia el ancho de la ventana</h3>
+        <p>El texto de color lo decide <strong>solo CSS</strong> con media queries; el número lo mide JavaScript.</p>
+        <div class="mq-live">
+          <div class="mq-w"><span id="vw">0</span><small> px</small></div>
+          <div class="mq-tag">Breakpoint activo:<br>
+            <span class="mq-xs">XS · móvil</span><span class="mq-sm">SM · móvil grande</span><span class="mq-md">MD · tablet</span><span class="mq-lg">LG · portátil</span><span class="mq-xl">XL · escritorio</span>
+          </div>
+        </div>
+        <div class="cards-mq"><div></div><div></div><div></div><div></div></div>
+        <p class="note" style="margin-top:14px">Las cuatro cajas pasan de 4 columnas a 2 por debajo de 992 px y a 1 por debajo de 576 px.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2.7 ================= -->
+<section class="band" id="pseudoelementos">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2.7</span><h2>Pseudo-elementos</h2></div>
+    <div class="cols">
+      <div>
+        <p>Un pseudo-elemento da estilo a una <strong>parte</strong> de un elemento, o crea contenido decorativo que no existe en el HTML. Se escriben con <strong>dos puntos dobles</strong> <code>::</code>.</p>
+<div class="code"><pre data-lang="css">blockquote::before { content: "\201C"; }   /* antes del contenido */
+.enlace::after     { content: " ↗"; }      /* después del contenido */
+p::first-letter    { font-size: 58px; }    /* primera letra */
+p::first-line      { font-weight: 600; }   /* primera línea */
+li::marker         { color: skyblue; }     /* viñeta de la lista */
+input::placeholder { font-style: italic; } /* texto de ayuda */
+::selection        { background: hotpink; }/* texto seleccionado */</pre></div>
+        <p class="note">::before y ::after necesitan la propiedad <code>content</code>, aunque sea vacía (<code>content: ""</code>), para aparecer.</p>
+      </div>
+      <div class="card">
+        <span class="demo-label">::before</span>
+        <blockquote class="pe-quote">El diseño no es solo cómo se ve, sino cómo funciona.</blockquote>
+        <span class="demo-label">::first-letter</span>
+        <p class="pe-drop">Cascading Style Sheets nació en 1996 para separar la presentación del contenido. Desde entonces es el lenguaje con el que se diseña toda la web.</p>
+        <span class="demo-label">::first-line</span>
+        <p class="pe-line">La primera línea de este párrafo se pinta de rosado sin importar el ancho de la pantalla; prueba a cambiar el tamaño de la ventana y verás cómo se ajusta.</p>
+        <span class="demo-label">::after</span>
+        <p><a class="pe-link" href="https://developer.mozilla.org/es/docs/Web/CSS/Pseudo-elements">Documentación en MDN</a> &nbsp; <span class="pe-req">Campo obligatorio</span></p>
+        <span class="demo-label">::marker</span>
+        <ul class="pe-list"><li>HTML da la estructura</li><li>CSS da la presentación</li><li>JavaScript da el comportamiento</li></ul>
+        <span class="demo-label">::placeholder y ::selection</span>
+        <input class="pe-input" placeholder="Escribe aquí… y luego selecciona texto de la página">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2.8 ================= -->
+<section class="band alt" id="pseudoclases">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2.8</span><h2>Pseudo-clases</h2></div>
+    <div class="cols">
+      <div>
+        <p>Una pseudo-clase selecciona un elemento según su <strong>estado</strong> o su <strong>posición</strong>: cuando el ratón pasa por encima, cuando tiene el foco, cuando está marcado o cuando es el primero de su grupo. Se escriben con <strong>un solo</strong> <code>:</code>.</p>
+<div class="code"><pre data-lang="css">/* Estados de interacción */
+button:hover  { background: hotpink; }
+button:active { transform: scale(.94); }
+input:focus   { border-color: skyblue; }
+
+/* Estados de formulario */
+input:valid     { border-color: green; }
+input:invalid   { border-color: red; }
+input:checked + span { text-decoration: line-through; }
+
+/* Posición estructural */
+li:first-child       { font-weight: 600; }
+li:last-child        { color: hotpink; }
+li:nth-child(odd)    { background: #eef; }
+li:not(:first-child) { cursor: pointer; }</pre></div>
+      </div>
+      <div class="card">
+        <span class="demo-label">:hover y :active</span>
+        <button class="btn pc-btn" type="button">Pasa el ratón y haz clic</button>
+        <span class="demo-label">:first-child · :nth-child(odd) · :last-child · :not()</span>
+        <ul class="pc-list"><li>Primer elemento</li><li>Segundo</li><li>Tercero</li><li>Cuarto</li><li>Último elemento</li></ul>
+        <span class="demo-label">:focus · :valid · :invalid</span>
+        <form class="pc-form" id="pcForm" novalidate>
+          <label for="mail" class="sr" style="font-size:14px;color:var(--muted)">Correo (el borde cambia si es válido)</label>
+          <input type="email" id="mail" placeholder="nombre@correo.com" required>
+        </form>
+        <span class="demo-label">:checked</span>
+        <div class="todo">
+          <label><input type="checkbox" checked><span>Estudiar la sintaxis de CSS</span></label>
+          <label><input type="checkbox"><span>Practicar Flexbox y Grid</span></label>
+          <label><input type="checkbox"><span>Entregar el trabajo de la unidad 2</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2.9 ================= -->
+<section class="band" id="zindex">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">2.9</span><h2>Z-index</h2></div>
+    <div class="cols">
+      <div>
+        <p><code>z-index</code> controla qué elemento queda <strong>encima</strong> cuando dos se superponen, como hojas apiladas sobre una mesa: el número más alto queda arriba.</p>
+        <p>Solo funciona en elementos <strong>posicionados</strong> (<code>position</code> distinto de <code>static</code>) o en hijos de flex y grid. Además, cada elemento con <code>z-index</code> crea un <strong>contexto de apilamiento</strong>: sus hijos nunca pueden salir por encima de un hermano de su padre con mayor valor.</p>
+<div class="code"><pre data-lang="css">.tarjeta {
+  position: absolute;   /* necesario */
+}
+.azul   { z-index: 1; }
+.rosa   { z-index: 2; }
+.blanca { z-index: 3; }  /* queda arriba */
+
+.modal { position: fixed; z-index: 1000; }</pre></div>
+      </div>
+      <div class="card">
+        <h3>Ordena las capas</h3>
+        <p>Mueve los controles para subir o bajar cada tarjeta.</p>
+        <div class="z-stage">
+          <div class="z-card z-a" id="zA">.azul<span>1</span></div>
+          <div class="z-card z-b" id="zB">.rosa<span>2</span></div>
+          <div class="z-card z-c" id="zC">.blanca<span>3</span></div>
+        </div>
+        <div class="z-ctl">
+          <label for="rA">.azul<input type="range" id="rA" min="0" max="5" value="1"><output id="oA">1</output></label>
+          <label for="rB">.rosa<input type="range" id="rB" min="0" max="5" value="2"><output id="oB">2</output></label>
+          <label for="rC">.blanca<input type="range" id="rC" min="0" max="5" value="3"><output id="oC">3</output></label>
+        </div>
+        <button class="btn" type="button" id="zReset" style="margin-top:12px">Restablecer</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span>Elaborado por <strong>Juan Steban Amortegui Garcia</strong> · Estudiante</span>
+    <span>Fundamentos de CSS · Unidad 2 · HTML + CSS externo, interno y en línea</span>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+
+  /* Resaltado sencillo de código */
+  function hlCss(src) {
+    return src.split('\n').map(line => {
+      let l = esc(line), com = '';
+      const ci = l.indexOf('/*');
+      if (ci > -1) { com = '<span class="k-com">' + l.slice(ci) + '</span>'; l = l.slice(0, ci); }
+      if (l.includes('{') && !/:\s*[^{]*;/.test(l.split('{')[0])) {
+        const i = l.indexOf('{');
+        const rest = l.slice(i).replace(/([\w-]+)(\s*:)/g, '<span class="k-prop">$1</span>$2');
+        l = '<span class="k-sel">' + l.slice(0, i) + '</span>' + rest;
+      } else {
+        l = l.replace(/^(\s*)([\w-]+)(\s*:)/, '$1<span class="k-prop">$2</span>$3');
+      }
+      return l + com;
+    }).join('\n');
+  }
+  function hlHtml(src) {
+    return esc(src).replace(/(&lt;\/?[\w-]+)/g, '<span class="k-tag">$1</span>').replace(/(&gt;)/g, '<span class="k-tag">$1</span>');
+  }
+  function paint(pre) {
+    pre.innerHTML = pre.dataset.lang === 'html' ? hlHtml(pre.textContent) : hlCss(pre.textContent);
+  }
+  document.querySelectorAll('pre[data-lang]').forEach(paint);
+
+  /* Botón copiar en cada bloque de código */
+  document.querySelectorAll('.code').forEach(box => {
+    const b = document.createElement('button');
+    b.className = 'copy'; b.type = 'button'; b.textContent = 'Copiar';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(box.querySelector('pre').textContent); b.textContent = 'Copiado'; }
+      catch (e) { b.textContent = 'No se pudo copiar'; }
+      setTimeout(() => b.textContent = 'Copiar', 1600);
+    });
+    box.prepend(b);
+  });
+
+  /* 2.2 Pestañas */
+  const tabs = document.querySelectorAll('[role=tab]');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(o => { o.setAttribute('aria-selected', o === t); document.getElementById(o.dataset.tab).hidden = o !== t; });
+  }));
+
+  /* 2.3 Herencia */
+  $('#inh').addEventListener('change', e => $('#inhBox').classList.toggle('on', e.target.checked));
+
+  /* 2.4 Calculadora de especificidad */
+  function spec(sel) {
+    let s = sel.replace(/"[^"]*"|'[^']*'/g, '');
+    s = s.replace(/:where\([^)]*\)/g, '');
+    s = s.replace(/:(?:not|is|has)\(([^)]*)\)/g, ' $1');
+    let a = 0, b = 0, c = 0;
+    s = s.replace(/\[[^\]]*\]/g, () => (b++, ' '));
+    s = s.replace(/::[\w-]+(\([^)]*\))?/g, () => (c++, ' '));
+    s = s.replace(/#[\w-]+/g, () => (a++, ' '));
+    s = s.replace(/\.[\w-]+/g, () => (b++, ' '));
+    s = s.replace(/:[\w-]+(\([^)]*\))?/g, m => { if (/^:(before|after|first-line|first-letter)$/.test(m)) c++; else b++; return ' '; });
+    c += (s.match(/[a-zA-Z][\w-]*/g) || []).length;
+    return [a, b, c];
+  }
+  function runSpec() {
+    const [a, b, c] = spec($('#specIn').value);
+    $('#sA').textContent = a; $('#sB').textContent = b; $('#sC').textContent = c;
+  }
+  const presets = ['p', '.btn', '#menu', 'ul li a', 'nav .menu a:hover', '#app .card::before', 'input[type="email"]:focus', 'section:not(.alt) h2'];
+  $('#presets').innerHTML = presets.map(p => '<button type="button">' + esc(p) + '</button>').join('');
+  $('#presets').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') { $('#specIn').value = e.target.textContent; runSpec(); } });
+  $('#specIn').addEventListener('input', runSpec);
+  runSpec();
+
+  /* 2.5 Flexbox interactivo */
+  const fb = $('#flexBox');
+  const kebab = p => p.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+  function runFlex() {
+    let css = '.contenedor {\n  display: flex;\n';
+    $('#flexCtl').querySelectorAll('select').forEach(sel => {
+      fb.style[sel.dataset.p] = sel.value;
+      css += '  ' + kebab(sel.dataset.p) + ': ' + sel.value + ';\n';
+    });
+    css += '  gap: 10px;\n}';
+    const pre = $('#flexCode'); pre.textContent = css; paint(pre);
+  }
+  $('#flexCtl').addEventListener('change', runFlex);
+  runFlex();
+
+  /* 2.5 Tabla de breakpoints y 2.6 ancho en vivo */
+  const bps = [['XS', 'Móviles', 0], ['SM', 'Móviles grandes', 576], ['MD', 'Tablets', 768], ['LG', 'Portátiles', 992], ['XL', 'Escritorio', 1200], ['XXL', 'Pantallas grandes', 1400]];
+  const tbody = $('#bpTable tbody');
+  tbody.innerHTML = bps.map(b => '<tr><td>' + b[0] + '</td><td>' + b[1] + '</td><td class="r">' + (b[2] ? b[2] + ' px' : '0 px') + '</td></tr>').join('');
+  function runWidth() {
+    const w = window.innerWidth;
+    $('#vw').textContent = w;
+    let idx = 0; bps.forEach((b, i) => { if (w >= b[2]) idx = i; });
+    [...tbody.rows].forEach((r, i) => r.classList.toggle('now', i === idx));
+  }
+  window.addEventListener('resize', runWidth);
+  runWidth();
+
+  /* 2.8 Evitar envío del formulario */
+  $('#pcForm').addEventListener('submit', e => e.preventDefault());
+
+  /* 2.9 Z-index interactivo */
+  const zs = [['rA', 'oA', 'zA', 1], ['rB', 'oB', 'zB', 2], ['rC', 'oC', 'zC', 3]];
+  function runZ() {
+    zs.forEach(([r, o, c]) => {
+      const v = document.getElementById(r).value;
+      document.getElementById(o).textContent = v;
+      const card = document.getElementById(c);
+      card.style.zIndex = v; card.querySelector('span').textContent = v;
+    });
+  }
+  zs.forEach(([r]) => document.getElementById(r).addEventListener('input', runZ));
+  $('#zReset').addEventListener('click', () => { zs.forEach(([r, , , d]) => document.getElementById(r).value = d); runZ(); });
+  runZ();
+}
+</script>
+</body>
+</html>
